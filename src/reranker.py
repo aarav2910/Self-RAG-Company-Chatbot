@@ -7,6 +7,8 @@ from retriever import RETRIEVAL_K, create_hybrid_retriever
 FINAL_K = 5
 CROSS_ENCODER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
+def printHello():
+    print("Hello from reranker.py!")
 
 class CrossEncoderReranker:
     def __init__(self, hybrid_retriever, cross_encoder):
