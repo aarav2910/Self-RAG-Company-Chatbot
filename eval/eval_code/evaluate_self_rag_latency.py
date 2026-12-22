@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import math
 import sys
@@ -17,7 +16,6 @@ from langchain_core.callbacks import BaseCallbackHandler
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = PROJECT_DIR
 GOLDEN_PATH = PROJECT_DIR / "eval" / "golden" / "correctness_golden.jsonl"
-SELF_RAG_PATH = PROJECT_DIR / "src" / "self-rag.py"
 RESULTS_DIR = PROJECT_DIR / "eval" / "results"
 RESULTS_PATH = RESULTS_DIR / "self_rag_latency_results.json"
 
@@ -39,13 +37,11 @@ def load_goldens(path: Path) -> list[dict]:
 
 
 def load_self_rag():
-    spec = importlib.util.spec_from_file_location("self_rag_latency_eval", SELF_RAG_PATH)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Could not load Self-RAG module: {SELF_RAG_PATH}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+    if str(PROJECT_DIR / "src") not in sys.path:
+        sys.path.insert(0, str(PROJECT_DIR / "src"))
+    import self_rag
+
+    return self_rag
 
 
 def percentile(values: list[float], pct: float) -> float:

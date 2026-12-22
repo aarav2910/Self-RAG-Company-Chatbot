@@ -1,6 +1,5 @@
 """Evaluate Self-RAG's generator node using golden contexts only."""
 
-import importlib.util
 import json
 import sys
 from datetime import datetime, timezone
@@ -17,7 +16,6 @@ from langchain_core.documents import Document
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = PROJECT_DIR
 GOLDEN_PATH = PROJECT_DIR / "eval" / "golden" / "faithfullness_golden.jsonl"
-SELF_RAG_PATH = PROJECT_DIR / "src" / "self-rag.py"
 RESULTS_DIR = PROJECT_DIR / "eval" / "results"
 RESULTS_PATH = RESULTS_DIR / "generator_metrics.json"
 JUDGE_MODEL = "gpt-4o-mini"
@@ -27,14 +25,11 @@ load_dotenv(REPO_ROOT / ".env")
 
 
 def load_self_rag():
-    """Import the graph module despite its hyphenated filename."""
-    spec = importlib.util.spec_from_file_location("self_rag_eval_module", SELF_RAG_PATH)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Could not load Self-RAG module: {SELF_RAG_PATH}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
+    if str(PROJECT_DIR / "src") not in sys.path:
+        sys.path.insert(0, str(PROJECT_DIR / "src"))
+    import self_rag
+
+    return self_rag
 
 
 def main():

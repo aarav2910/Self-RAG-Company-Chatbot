@@ -44,7 +44,7 @@ The separate reranker comparison on 30 retrieval questions reported these result
 
 ## 2. How it works
 
-The Self-RAG graph in `src/self-rag.py` follows this flow:
+The Self-RAG graph in `src/self_rag.py` follows this flow:
 
 ```mermaid
 flowchart TD
@@ -128,13 +128,13 @@ Enter an API key in the sidebar, then choose the sample handbook or upload one o
 Run the Self-RAG command-line loop:
 
 ```bash
-python src/self-rag.py
+python src/self_rag.py
 ```
 
 The Self-RAG pipeline indexes files from `docs/` automatically when its Chroma collection is empty. You can also preprocess them directly:
 
 ```bash
-python src/doc-preprocessing.py
+python src/doc_preprocessing.py
 ```
 
 ### Run evaluations
@@ -171,7 +171,7 @@ Evaluation results are written to `eval/results/`.
 
 ### Document indexing
 
-`src/doc-preprocessing.py` supports PDF, TXT, Markdown, and DOCX. It splits extracted text into chunks of 1,300 characters with 200-character overlap, embeds batches of up to 32 chunks, and stores text, vectors, and page metadata in ChromaDB. The vector embeddings are produced through the OpenAI API; the Chroma database itself is local.
+`src/doc_preprocessing.py` supports PDF, TXT, Markdown, and DOCX. It splits extracted text into chunks of 1,300 characters with 200-character overlap, embeds batches of up to 32 chunks, and stores text, vectors, and page metadata in ChromaDB. The vector embeddings are produced through the OpenAI API; the Chroma database itself is local.
 
 ### Golden datasets
 

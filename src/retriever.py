@@ -57,7 +57,7 @@ def create_hybrid_retriever(
     if not documents:
         raise ValueError(
             f'Chroma collection "{COLLECTION_NAME}" is empty. '
-            "Run doc-preprocessing.py to add documents first."
+            "Run doc_preprocessing.py to add documents first."
         )
 
     bm25_retriever = BM25Retriever.from_documents(documents, k=k)

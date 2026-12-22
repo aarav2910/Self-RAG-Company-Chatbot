@@ -1,5 +1,4 @@
 
-import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -34,17 +33,6 @@ for langsmith_name, legacy_name in (
         os.environ[langsmith_name] = os.environ[legacy_name]
 
 
-def _load_preprocessing_module():
-    """Load doc-preprocessing.py, whose filename is not a Python identifier."""
-    module_path = SRC_DIR / "doc-preprocessing.py"
-    spec = importlib.util.spec_from_file_location("project_doc_preprocessing", module_path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Could not load document preprocessing module: {module_path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def _ensure_documents_indexed():
     """Run document preprocessing when the project's Chroma collection is empty."""
     try:
@@ -57,7 +45,10 @@ def _ensure_documents_indexed():
     if collection.count() > 0:
         return
 
-    preprocessing = _load_preprocessing_module()
+    if str(SRC_DIR) not in sys.path:
+        sys.path.insert(0, str(SRC_DIR))
+    import doc_preprocessing as preprocessing
+
     openai_client, collection = preprocessing.create_clients()
     documents = preprocessing.load_all_documents()
     if documents:

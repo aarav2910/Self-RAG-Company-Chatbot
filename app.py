@@ -5,7 +5,6 @@ from __future__ import annotations
 import atexit
 import hashlib
 import importlib
-import importlib.util
 import os
 import shutil
 import sys
@@ -57,16 +56,6 @@ APP_TEMP_DIR, REQUEST_LOCK = get_runtime_resources()
 CHROMA_DIR = APP_TEMP_DIR / "chroma_db"
 
 
-def load_module(path: Path, module_name: str):
-    spec = importlib.util.spec_from_file_location(module_name, path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Could not load module: {path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[module_name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
 @st.cache_resource(show_spinner=False)
 def build_pipeline(api_key: str, document_paths: tuple[str, ...]):
     """Index all selected documents into ONE collection and load the Self-RAG graph.
@@ -84,7 +73,7 @@ def build_pipeline(api_key: str, document_paths: tuple[str, ...]):
     if str(SRC_DIR) not in sys.path:
         sys.path.insert(0, str(SRC_DIR))
 
-    preprocessing = load_module(SRC_DIR / "doc-preprocessing.py", "streamlit_doc_preprocessing")
+    preprocessing = importlib.import_module("doc_preprocessing")
     preprocessing.CHROMA_DIR = CHROMA_DIR
 
     file_hashes = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
@@ -110,7 +99,7 @@ def build_pipeline(api_key: str, document_paths: tuple[str, ...]):
     generator_module = importlib.import_module("generator")
     importlib.reload(generator_module)
 
-    self_rag = load_module(SRC_DIR / "self-rag.py", "streamlit_self_rag")
+    self_rag = importlib.reload(importlib.import_module("self_rag"))
     self_rag.CHROMA_DIR = CHROMA_DIR
     self_rag.COLLECTION_NAME = collection_name
     self_rag.retriever = None
