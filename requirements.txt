@@ -22,5 +22,9 @@ python-dotenv
 pypdf
 python-docx
 
+# Document parsing
+docling[rapidocr]==2.159.1
+pypdfium2
+
 # Evaluation scripts
 deepeval

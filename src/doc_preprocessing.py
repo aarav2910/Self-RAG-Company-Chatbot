@@ -6,8 +6,6 @@ from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from openai import OpenAI
-from pypdf import PdfReader
-from docx import Document as WordDocument
 
 EMBEDDING_MODEL = "text-embedding-3-small"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -37,33 +35,18 @@ def create_clients():
 
 
 def load_file(path: Path) -> list[Document]:
-    suffix = path.suffix.lower()
-    if suffix == ".pdf":
-        reader = PdfReader(str(path))
-        return [
-            Document(
-                page_content=page.extract_text() or "",
-                metadata={"source": str(path), "page_number": page_number},
-            )
-            for page_number, page in enumerate(reader.pages, start=1)
-        ]
-    if suffix in {".txt", ".md"}:
-        return [
-            Document(
-                page_content=path.read_text(encoding="utf-8"),
-                metadata={"source": str(path), "page_number": 1},
-            )
-        ]
-    if suffix == ".docx":
-        doc = WordDocument(str(path))
-        text = "\n".join(p.text for p in doc.paragraphs if p.text.strip())
-        return [
-            Document(
-                page_content=text,
-                metadata={"source": str(path), "page_number": 1},
-            )
-        ]
-    raise ValueError(f"Unsupported file type: {suffix}")
+    """Parse a file with Docling and return one Document per page."""
+    import doc_parsing
+
+    # parsed/ sits next to the Chroma folder, so a temporary index keeps its JSON temporary too.
+    parsed = doc_parsing.parse_file(path, CHROMA_DIR.parent / "parsed")
+    return [
+        Document(
+            page_content=text,
+            metadata={"source": str(path), "page_number": page_number},
+        )
+        for page_number, text in doc_parsing.page_texts(parsed)
+    ]
 
 
 def load_all_documents(folder_path=DEFAULT_DOCS_DIR):
